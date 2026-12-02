@@ -1,0 +1,45 @@
+REM ============================================================
+REM DEMO VISUAL ONLY - no real command is executed.
+REM Lab/training use only, on your own test machine.
+REM
+REM Opens Notepad and types a FAKE transcript that looks like the
+REM output of a WiFi credential dump (netsh wlan show profile
+REM key=clear). Nothing is read from the real system, nothing is
+REM saved or copied anywhere - it only exists in this Notepad
+REM window until you close it without saving.
+REM ============================================================
+DEFAULTDELAY 80
+DELAY 500
+GUI r
+DELAY 400
+STRING notepad
+ENTER
+DELAY 600
+STRING C:\Users\demo> netsh wlan show profile name="Example-Lab-WiFi" key=clear
+ENTER
+STRING [This is a simulated transcript for a security awareness demo.]
+ENTER
+STRING [No real command ran. No real network or password is shown.]
+ENTER
+ENTER
+STRING Profile Example-Lab-WiFi
+ENTER
+STRING =======================
+ENTER
+STRING     Authentication         : WPA2-Personal
+ENTER
+STRING     Cipher                 : CCMP
+ENTER
+STRING     Security key           : ThisIsNotARealPassword123
+ENTER
+ENTER
+STRING [END OF SIMULATED OUTPUT]
+ENTER
+ENTER
+STRING This is what a USB HID attack could extract in seconds
+ENTER
+STRING if this were a real credential-dumping script instead of
+ENTER
+STRING a demo. Lock unattended ports, disable untrusted USB HID,
+ENTER
+STRING and use endpoint protection to defend against this.
