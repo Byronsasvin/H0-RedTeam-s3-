@@ -2,12 +2,14 @@
 #include "config.h"
 #include "settings.h"
 #include "duckscript.h"
+#include "attackmode.h"
 #include "debug.h"
 
 #if DISPLAY_ENABLED
 
 #define LGFX_USE_V1
 #include <LovyanGFX.hpp>
+#include <WiFi.h>
 
 namespace {
 
@@ -61,11 +63,14 @@ public:
 
 LGFX gfx;
 
-enum class Mode { OFF, CLOCK };
+enum class Mode { OFF, IDLE_INFO, CLOCK };
 Mode currentMode = Mode::OFF;
 bool initialized = false;
 uint32_t lastDrawSecond = 0xFFFFFFFF;
 uint32_t bootMillisAtStart = 0;
+uint32_t lastIdleRefreshMs = 0;
+
+// ---- Clock (stealth) screen ----
 
 void drawClockFace() {
   gfx.fillScreen(TFT_BLACK);
@@ -85,6 +90,50 @@ void drawClockTime(uint32_t totalSeconds) {
   gfx.fillRect(0, (gfx.height() / 2) - 30, gfx.width(), 60, TFT_BLACK);
   gfx.drawString(buf, gfx.width() / 2, gfx.height() / 2);
 }
+
+// ---- Idle info screen (SSID / IP / status, shown only when the panel
+//      is not actively running a script and stealth mode is disabled) ----
+
+void drawIdleInfo() {
+  gfx.fillScreen(TFT_BLACK);
+  gfx.setTextDatum(lgfx::top_left);
+  gfx.setFont(&fonts::Font0);
+  gfx.setTextSize(2);
+
+  int16_t x = 16;
+  int16_t y = 20;
+  const int16_t lineH = 26;
+
+  gfx.setTextColor(TFT_CYAN, TFT_BLACK);
+  gfx.drawString("EvilDuck S3", x, y);
+  y += lineH + 8;
+
+  gfx.setTextColor(TFT_WHITE, TFT_BLACK);
+  gfx.drawString("SSID: " + settings::getSSID(), x, y);
+  y += lineH;
+  gfx.drawString("IP:   " + WiFi.softAPIP().toString(), x, y);
+  y += lineH;
+
+  gfx.setTextColor(attackmode::hidEnabled() ? TFT_GREEN : TFT_RED, TFT_BLACK);
+  gfx.drawString(String("HID: ") + (attackmode::hidEnabled() ? "on" : "off"), x, y);
+  y += lineH;
+
+  gfx.setTextColor(TFT_WHITE, TFT_BLACK);
+  gfx.drawString("Status: idle", x, y);
+}
+
+void drawIdleInfoStatusLine(const String &status, uint16_t color) {
+  // Redraws only the last line (status) to avoid a full repaint every tick.
+  int16_t y = 20 + (26 + 8) + 26 * 3;
+  gfx.setTextDatum(lgfx::top_left);
+  gfx.setFont(&fonts::Font0);
+  gfx.setTextSize(2);
+  gfx.fillRect(0, y, gfx.width(), 26, TFT_BLACK);
+  gfx.setTextColor(color, TFT_BLACK);
+  gfx.drawString(status, 16, y);
+}
+
+// ---- Mode transitions ----
 
 void enterOff() {
   if (currentMode == Mode::OFF && initialized) return;
@@ -106,6 +155,17 @@ void enterClock() {
   initialized = true;
 }
 
+void enterIdleInfo() {
+  bool wasIdle = (currentMode == Mode::IDLE_INFO);
+  currentMode = Mode::IDLE_INFO;
+  gfx.setBrightness(160);
+  if (!wasIdle) {
+    drawIdleInfo();
+    lastIdleRefreshMs = millis();
+  }
+  initialized = true;
+}
+
 } // namespace
 
 namespace display {
@@ -121,28 +181,50 @@ void begin() {
   bootMillisAtStart = millis();
   currentMode = Mode::OFF;
   initialized = true;
-  debug::info("Display initialized (stealth clock ready)");
+  debug::info("Display initialized");
 }
 
 void refreshFromSettings() {
-  // Re-evaluated every update() call anyway; kept as a named hook so the
-  // web settings handler has an explicit, self-documenting call site.
+  // Force the next update() call to redraw from scratch, e.g. right after
+  // the web settings handler toggles stealth mode on/off.
+  currentMode = Mode::OFF;
 }
 
 void update() {
   if (!initialized) return;
 
-  bool wantClock = settings::getStealthDisplay() && duckscript::running();
+  bool attacking = duckscript::running();
+  bool stealthOn = settings::getStealthDisplay();
 
-  if (wantClock) {
+  if (stealthOn && attacking) {
+    // Hide any trace of the panel: show a plain clock while a script runs.
     if (currentMode != Mode::CLOCK) enterClock();
     uint32_t elapsedSec = (millis() - bootMillisAtStart) / 1000;
     if (elapsedSec != lastDrawSecond) {
       lastDrawSecond = elapsedSec;
       drawClockTime(elapsedSec);
     }
-  } else {
+    return;
+  }
+
+  if (stealthOn && !attacking) {
+    // Stealth armed but idle: keep the screen off so nothing is visible
+    // until an attack actually starts.
     if (currentMode != Mode::OFF) enterOff();
+    return;
+  }
+
+  // Stealth disabled: show the informational idle screen, refreshed
+  // roughly once a second (status line only, to limit SPI traffic).
+  if (currentMode != Mode::IDLE_INFO) enterIdleInfo();
+  uint32_t now = millis();
+  if (now - lastIdleRefreshMs >= 1000) {
+    lastIdleRefreshMs = now;
+    if (attacking) {
+      drawIdleInfoStatusLine("Status: running " + duckscript::runningScript(), TFT_YELLOW);
+    } else {
+      drawIdleInfoStatusLine("Status: idle", TFT_WHITE);
+    }
   }
 }
 

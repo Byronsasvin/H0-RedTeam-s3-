@@ -39,7 +39,12 @@ El archivo `boot_app0.bin` (offset `0xe000`, selector de partición de arranque)
 
 Tamaño de la app: ~1.07 MB (33% de 3 MB disponibles). RAM: ~58 KB globales (18% de 320 KB).
 
-Incluye el módulo `display.cpp` (pantalla ST7796S vía LovyanGFX 1.1.12): modo "stealth display" opcional, activable desde Configuración en el panel web. Mientras está activo y hay un script corriendo, muestra un reloj simple en pantalla; en cualquier otro momento la pantalla permanece apagada. No interfiere con HID, SD, WiFi ni el motor de scripts.
+Incluye el módulo `display.cpp` (pantalla ST7796S vía LovyanGFX 1.1.12) con tres estados controlados desde "Stealth display" en Configuración:
+- Stealth off: pantalla informativa (SSID, IP, estado HID, idle/running).
+- Stealth on + idle: pantalla apagada.
+- Stealth on + script corriendo: reloj digital simple, disimulando el dispositivo.
+
+No interfiere con HID, SD, WiFi ni el motor de scripts.
 
 ## Cómo flashear
 
