@@ -1,0 +1,13 @@
+# Name,   Type, SubType, Offset,   Size,     Flags
+# Custom 16MB partition table for ES3C40P (ESP32-S3 N16R8).
+# The firmware's storage layer (storage.cpp/spiffs.cpp) uses the Arduino
+# SPIFFS library, which requires a partition of subtype "spiffs" — the
+# stock "app3M_fat9M_16MB" scheme only provides a "fat" partition, which
+# makes every SPIFFS.begin()/open() call fail (HTTP 500 "Failed to
+# install library script" when running a built-in example script).
+nvs,      data, nvs,     0x9000,  0x5000,
+otadata,  data, ota,     0xe000,  0x2000,
+app0,     app,  ota_0,   0x10000, 0x300000,
+app1,     app,  ota_1,   0x310000,0x300000,
+spiffs,   data, spiffs,  0x610000,0x9D0000,
+coredump, data, coredump,0xFE0000,0x20000,
