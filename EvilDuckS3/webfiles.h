@@ -240,6 +240,8 @@ static const char SETTINGS_HTML[] PROGMEM = R"rawliteral(
           <input class="input" id="led_color" type="color" value="#000028" />
           <span class="hint">Used when idle/ready. Running scripts show purple and errors show red.</span>
         </label>
+        <label class="field"><span class="label"><input type="checkbox" id="stealth_display" /> Stealth display (show clock while running)</span></label>
+        <span class="hint">Screen stays off otherwise; shows a plain digital clock only while a script is executing, so the web panel is never visible on screen.</span>
         <label class="field"><span class="label">Autorun delay min (ms)</span>
           <input class="input mono" id="autorun_delay_min" type="number" min="0" />
         </label>
@@ -1024,6 +1026,7 @@ async function loadSettings(){
   if(document.getElementById('hidden_ap')) document.getElementById('hidden_ap').checked=!!s.hidden_ap;
   if(document.getElementById('disable_led')) document.getElementById('disable_led').checked=!!s.disable_led;
   if(document.getElementById('led_color')) document.getElementById('led_color').value=s.led_color||'#000028';
+  if(document.getElementById('stealth_display')) document.getElementById('stealth_display').checked=!!s.stealth_display;
   if(document.getElementById('web_password')) document.getElementById('web_password').value=s.web_password||'';
   if(document.getElementById('autorun_delay_min')) document.getElementById('autorun_delay_min').value=s.autorun_delay_min||0;
   if(document.getElementById('autorun_delay_max')) document.getElementById('autorun_delay_max').value=s.autorun_delay_max||0;
@@ -1037,6 +1040,7 @@ async function saveSettings(){
   if(document.getElementById('hidden_ap')) fd.append('hidden_ap',document.getElementById('hidden_ap').checked?'1':'0');
   if(document.getElementById('disable_led')) fd.append('disable_led',document.getElementById('disable_led').checked?'1':'0');
   if(document.getElementById('led_color')) fd.append('led_color',document.getElementById('led_color').value);
+  if(document.getElementById('stealth_display')) fd.append('stealth_display',document.getElementById('stealth_display').checked?'1':'0');
   if(document.getElementById('web_password')) fd.append('web_password',document.getElementById('web_password').value);
   if(document.getElementById('autorun_delay_min')) fd.append('autorun_delay_min',document.getElementById('autorun_delay_min').value);
   if(document.getElementById('autorun_delay_max')) fd.append('autorun_delay_max',document.getElementById('autorun_delay_max').value);

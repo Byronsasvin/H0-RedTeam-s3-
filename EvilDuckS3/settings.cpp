@@ -17,6 +17,7 @@ static uint32_t led_color = 0x000028;
 static String web_password = "";
 static uint16_t autorun_delay_min = 0;
 static uint16_t autorun_delay_max = 0;
+static bool stealth_display = false;
 
 namespace settings {
 
@@ -34,6 +35,7 @@ void load() {
   web_password = prefs.getString("web_pw", "");
   autorun_delay_min = prefs.getUShort("ar_dly_min", 0);
   autorun_delay_max = prefs.getUShort("ar_dly_max", 0);
+  stealth_display = prefs.getBool("stealth_disp", false);
   prefs.end();
 
   if (ap_ssid.length() == 0) ap_ssid = WIFI_SSID;
@@ -55,6 +57,7 @@ void save() {
   prefs.putString("web_pw", web_password);
   prefs.putUShort("ar_dly_min", autorun_delay_min);
   prefs.putUShort("ar_dly_max", autorun_delay_max);
+  prefs.putBool("stealth_disp", stealth_display);
   prefs.end();
 }
 
@@ -71,6 +74,7 @@ void reset() {
   web_password = "";
   autorun_delay_min = 0;
   autorun_delay_max = 0;
+  stealth_display = false;
   save();
 }
 
@@ -139,5 +143,8 @@ uint32_t pickAutorunDelayMs() {
   if (autorun_delay_max <= autorun_delay_min) return autorun_delay_min;
   return autorun_delay_min + (esp_random() % (autorun_delay_max - autorun_delay_min + 1));
 }
+
+bool getStealthDisplay() { return stealth_display; }
+void setStealthDisplay(bool on) { stealth_display = on; }
 
 }

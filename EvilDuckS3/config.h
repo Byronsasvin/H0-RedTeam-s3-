@@ -48,3 +48,22 @@
 #define SD_MMC_D3  47
 // Set to 1 to use 4-bit mode (uses D1-D3 too); 0 keeps 1-bit mode (CLK/CMD/D0 only).
 #define SD_MMC_4BIT_MODE 0
+
+// ===== Display (ST7796S, SPI) — stealth/clock screensaver =====
+// Cosmetic only: shows a plain digital clock while an attack script is
+// running (if enabled in Settings), and stays off otherwise. Does not
+// touch HID, storage, WiFi, or the DuckScript engine in any way.
+#define DISPLAY_ENABLED 1
+#define DISPLAY_PIN_SCK  12
+#define DISPLAY_PIN_MOSI 11
+#define DISPLAY_PIN_MISO 13
+#define DISPLAY_PIN_CS   10
+#define DISPLAY_PIN_DC   46
+#define DISPLAY_PIN_BL   45
+// Reset shares the chip's EN line on this board; -1 tells the driver not
+// to toggle a dedicated reset pin.
+#define DISPLAY_PIN_RST  -1
+#define DISPLAY_WIDTH    320
+#define DISPLAY_HEIGHT   480
+#define DISPLAY_ROTATION 0
+#define DISPLAY_INVERT   false

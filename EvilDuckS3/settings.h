@@ -33,4 +33,9 @@ namespace settings {
   uint16_t getAutorunDelayMax();
   void setAutorunDelay(uint16_t minMs, uint16_t maxMs);
   uint32_t pickAutorunDelayMs();
+
+  // Stealth display: shows a plain clock on screen while a script is
+  // running, screen stays off otherwise. Purely cosmetic.
+  bool getStealthDisplay();
+  void setStealthDisplay(bool on);
 }

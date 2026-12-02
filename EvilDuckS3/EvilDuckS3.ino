@@ -14,6 +14,7 @@
 #include "led.h"
 #include "attackmode.h"
 #include "script_library.h"
+#include "display.h"
 
 static void applyIdleLedColor() {
   if (settings::getDisableLed()) {
@@ -42,6 +43,7 @@ void setup() {
   script_library::installIfNeeded();
   settings::load();
   applyIdleLedColor();
+  display::begin();
   cli::begin();
 
   webserver::begin();
@@ -62,5 +64,6 @@ void loop() {
   duckscript::update();
   com::update();
   cli::update();
+  display::update();
   delay(1);
 }

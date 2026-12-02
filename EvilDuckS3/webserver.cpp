@@ -11,6 +11,7 @@
 #include "script_library.h"
 #include "attackmode.h"
 #include "led.h"
+#include "display.h"
 
 #include <WiFi.h>
 #include <SPIFFS.h>
@@ -277,6 +278,10 @@ static void handleSaveSettings(AsyncWebServerRequest *req) {
         static_cast<uint16_t>(req->getParam("autorun_delay_min", true)->value().toInt()),
         static_cast<uint16_t>(req->getParam("autorun_delay_max", true)->value().toInt()));
   }
+  if (req->hasParam("stealth_display", true)) {
+    settings::setStealthDisplay(req->getParam("stealth_display", true)->value() == "1");
+    display::refreshFromSettings();
+  }
 
   settings::save();
   if (settings::getDisableLed()) {
@@ -301,7 +306,8 @@ static void handleGetSettings(AsyncWebServerRequest *req) {
   json += "\"led_color\":\"" + settings::getLedColorHex() + "\",";
   json += "\"web_password\":\"" + settings::getWebPassword() + "\",";
   json += "\"autorun_delay_min\":" + String(settings::getAutorunDelayMin()) + ",";
-  json += "\"autorun_delay_max\":" + String(settings::getAutorunDelayMax());
+  json += "\"autorun_delay_max\":" + String(settings::getAutorunDelayMax()) + ",";
+  json += "\"stealth_display\":" + String(settings::getStealthDisplay() ? "true" : "false");
   json += "}";
   req->send(200, "application/json", json);
 }

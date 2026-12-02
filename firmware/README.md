@@ -37,7 +37,9 @@ El archivo `boot_app0.bin` (offset `0xe000`, selector de partición de arranque)
   - PSRAM: OPI PSRAM
 - Librerías: Adafruit NeoPixel 1.15.6, ESPAsyncWebServer 3.1.0 (lacamera), AsyncTCP 1.1.4
 
-Tamaño de la app: ~1.02 MB (32% de 3 MB disponibles). RAM: ~58 KB globales (17% de 320 KB).
+Tamaño de la app: ~1.07 MB (33% de 3 MB disponibles). RAM: ~58 KB globales (18% de 320 KB).
+
+Incluye el módulo `display.cpp` (pantalla ST7796S vía LovyanGFX 1.1.12): modo "stealth display" opcional, activable desde Configuración en el panel web. Mientras está activo y hay un script corriendo, muestra un reloj simple en pantalla; en cualquier otro momento la pantalla permanece apagada. No interfiere con HID, SD, WiFi ni el motor de scripts.
 
 ## Cómo flashear
 
